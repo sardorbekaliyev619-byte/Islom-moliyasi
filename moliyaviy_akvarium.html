@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moliyaviy Akvarium — Islomiy Moliya</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Nunito',sans-serif}
+
+body{
+  background:linear-gradient(180deg,#0a3d5c 0%,#0d2b45 40%,#071a2e 100%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;min-height:100vh;
+}
+
+/* ─── Bubbles ─── */
+.bubbles{position:fixed;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.b{position:absolute;bottom:-60px;border-radius:50%;border:2px solid rgba(120,200,255,.35);animation:rise linear infinite}
+@keyframes rise{0%{bottom:-60px;opacity:.7}100%{bottom:110%;opacity:0}}
+
+/* ─── Decorative fish ─── */
+.deco-fish{position:fixed;pointer-events:none;z-index:1;opacity:.55;animation:swim linear infinite}
+@keyframes swim{0%{left:-120px;transform:scaleX(1)}49%{left:calc(100vw + 120px);transform:scaleX(1)}50%{left:calc(100vw + 120px);transform:scaleX(-1)}100%{left:-120px;transform:scaleX(-1)}}
+
+/* ─── Slide wrapper ─── */
+#slides{position:relative;z-index:10;width:min(900px,92vw)}
+
+.slide{
+  display:none;
+  background:rgba(255,255,255,.97);
+  border-radius:20px;
+  padding:42px 52px 36px;
+  box-shadow:0 8px 48px rgba(0,0,0,.45);
+  min-height:480px;
+  position:relative;
+  animation:fadeIn .45s ease;
+}
+.slide.active{display:flex;flex-direction:column;justify-content:flex-start}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── Slide decorative corner ─── */
+.slide::before{
+  content:'';position:absolute;top:0;right:0;width:200px;height:200px;
+  background:radial-gradient(circle at top right,rgba(13,75,130,.08),transparent 70%);
+  border-radius:0 20px 0 0;pointer-events:none;
+}
+
+/* ─── Typography ─── */
+h1{font-family:'Playfair Display',serif;font-size:2.8rem;color:#0a3d5c;line-height:1.15}
+h2{font-family:'Playfair Display',serif;font-size:1.85rem;color:#0a3d5c;margin-bottom:18px}
+h3{font-size:1.1rem;font-weight:700;color:#0a3d5c;margin-bottom:8px}
+p{font-size:.97rem;color:#2d4a60;line-height:1.65}
+.subtitle{font-size:1.1rem;color:#3a7ca8;font-weight:600;margin-top:6px}
+.tag{display:inline-block;background:#e0f0fb;color:#0a5a8a;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+
+/* ─── Cards grid ─── */
+.grid{display:grid;gap:14px;margin-top:8px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+
+.card{background:#f4faff;border:1.5px solid #bde0f7;border-radius:12px;padding:14px 16px}
+.card-amber{background:#fffbf0;border-color:#f5d07a}
+.card-teal{background:#f0fbf7;border-color:#7dd9b8}
+.card-coral{background:#fff4f2;border-color:#f5a89a}
+.card-purple{background:#f7f4ff;border-color:#c4b5f5}
+.card-green{background:#f2fcf4;border-color:#8dd98d}
+
+.card h3{font-size:.95rem;margin-bottom:6px}
+.card p{font-size:.85rem}
+
+/* ─── Divider ─── */
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#1a7fc1,#5dc8a0);border-radius:4px;margin:10px 0 18px}
+
+/* ─── Fishbone ─── */
+.fishbone{width:100%;overflow:visible;margin:16px 0}
+
+/* ─── Agenda list ─── */
+.agenda-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid #ddeef8}
+.agenda-num{background:#0a3d5c;color:white;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0}
+
+/* ─── Cause list ─── */
+.cause-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.cause-item{display:flex;align-items:flex-start;gap:10px;background:#f4faff;border-radius:10px;padding:10px 14px;border-left:4px solid #1a7fc1}
+.cause-item.danger{background:#fff5f4;border-color:#e05c4b}
+.cause-icon{font-size:1.3rem;flex-shrink:0;line-height:1}
+
+/* ─── Title slide extras ─── */
+.wave-text{font-family:'Playfair Display',serif;font-style:italic;color:#1a7fc1;font-size:1.1rem}
+.title-badge{background:#0a3d5c;color:#fff;font-size:.85rem;padding:6px 16px;border-radius:20px;display:inline-block;margin-top:14px}
+
+/* ─── Navigation ─── */
+#nav{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;z-index:20;
+}
+#nav button{
+  background:rgba(255,255,255,.92);border:none;cursor:pointer;
+  border-radius:10px;padding:9px 22px;font-weight:700;font-size:.9rem;
+  color:#0a3d5c;transition:.15s;box-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+#nav button:hover{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#slide-counter{color:rgba(255,255,255,.8);font-size:.85rem;font-weight:600;min-width:60px;text-align:center}
+
+/* ─── QR code ─── */
+#qr-wrap{
+  position:fixed;bottom:18px;left:18px;z-index:20;
+  background:rgba(255,255,255,.97);border-radius:12px;
+  padding:8px;box-shadow:0 3px 16px rgba(0,0,0,.3);
+}
+#qr-wrap p{font-size:.6rem;text-align:center;color:#444;margin-top:4px;font-weight:600}
+#qrcode canvas,#qrcode img{border-radius:6px}
+
+/* ─── Slide number badge ─── */
+.slide-num{position:absolute;top:16px;right:20px;font-size:.75rem;color:#aac;font-weight:600}
+
+/* ─── Responsive ─── */
+@media(max-width:640px){
+  .slide{padding:24px 20px 20px}
+  h1{font-size:2rem}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Bubbles -->
+<div class="bubbles" id="bubbles"></div>
+
+<!-- Decorative fish SVGs -->
+<svg class="deco-fish" style="width:80px;top:15%;animation-duration:22s;animation-delay:-5s" viewBox="0 0 80 40" fill="none">
+  <ellipse cx="38" cy="20" rx="28" ry="13" fill="#f5a02a" opacity=".85"/>
+  <polygon points="66,20 80,8 80,32" fill="#e8851a"/>
+  <circle cx="16" cy="16" r="3.5" fill="white"/><circle cx="15.5" cy="15.5" r="1.5" fill="#222"/>
+  <path d="M30 10 Q38 4 46 10" stroke="#e8851a" stroke-width="1.5" fill="none"/>
+  <path d="M30 30 Q38 36 46 30" stroke="#e8851a" stroke-width="1.5" fill="none"/>
+</svg>
+
+<svg class="deco-fish" style="width:55px;top:68%;animation-duration:30s;animation-delay:-14s" viewBox="0 0 80 40" fill="none">
+  <ellipse cx="38" cy="20" rx="28" ry="13" fill="#1ac8a0" opacity=".85"/>
+  <polygon points="66,20 80,8 80,32" fill="#12a07c"/>
+  <circle cx="16" cy="16" r="3.5" fill="white"/><circle cx="15.5" cy="15.5" r="1.5" fill="#222"/>
+</svg>
+
+<svg class="deco-fish" style="width:65px;top:40%;animation-duration:26s;animation-delay:-9s" viewBox="0 0 80 40" fill="none">
+  <ellipse cx="38" cy="20" rx="28" ry="13" fill="#7b68ee" opacity=".8"/>
+  <polygon points="66,20 80,8 80,32" fill="#5a4ed4"/>
+  <circle cx="16" cy="16" r="3.5" fill="white"/><circle cx="15.5" cy="15.5" r="1.5" fill="#222"/>
+  <line x1="20" y1="9" x2="20" y2="31" stroke="#5a4ed4" stroke-width="1.5"/>
+  <line x1="30" y1="7" x2="30" y2="33" stroke="#5a4ed4" stroke-width="1.5"/>
+</svg>
+
+<!-- ═══════════════════════════════════════════════ SLIDES ═══ -->
+<div id="slides">
+
+<!-- SLIDE 1: Title -->
+<div class="slide active" id="s1">
+  <div class="slide-num">1 / 12</div>
+  <span class="tag">Islomiy Moliya — Amaliy Mashg'ulot</span>
+  <h1>Moliyaviy<br><span style="color:#1a7fc1;font-style:italic">Akvarium</span></h1>
+  <div class="divider"></div>
+  <p class="subtitle">Qarzga Botish: Sabablari, Oqibatlari va Islomiy Yechimlar</p>
+  <p style="margin-top:12px;color:#4a6a80;font-size:.95rem">Ushbu taqdimot <strong>"Moliyaviy Akvarium"</strong> konseptsiyasi asosida tuzilgan bo'lib, qarzga botish muammosi va undan chiqishning islomiy yo'llarini yoritadi.</p>
+  <div style="margin-top:28px;display:flex;gap:16px;flex-wrap:wrap">
+    <div style="background:#f0f9ff;border:1.5px solid #b3dcf5;border-radius:12px;padding:12px 18px;flex:1;min-width:160px">
+      <p style="font-size:.8rem;color:#5a8aa5;font-weight:700;margin-bottom:4px">Mavzu</p>
+      <p style="font-size:.95rem;font-weight:700;color:#0a3d5c">Moliyaviy Akvarium</p>
+    </div>
+    <div style="background:#f0fbf7;border:1.5px solid #8dd9b8;border-radius:12px;padding:12px 18px;flex:1;min-width:160px">
+      <p style="font-size:.8rem;color:#3a8a6a;font-weight:700;margin-bottom:4px">Fan</p>
+      <p style="font-size:.95rem;font-weight:700;color:#0a3d5c">Islomiy Moliya</p>
+    </div>
+    <div style="background:#fffbf0;border:1.5px solid #f5d07a;border-radius:12px;padding:12px 18px;flex:1;min-width:160px">
+      <p style="font-size:.8rem;color:#8a7020;font-weight:700;margin-bottom:4px">Tur</p>
+      <p style="font-size:.95rem;font-weight:700;color:#0a3d5c">Guruh loyihasi</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: Reja -->
+<div class="slide" id="s2">
+  <div class="slide-num">2 / 12</div>
+  <span class="tag">Mundarija</span>
+  <h2>Taqdimot rejasi</h2>
+  <div class="divider"></div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+    <div class="agenda-item"><div class="agenda-num">1</div><p><strong>Moliyaviy savodxonlik</strong> — Budjet turish va moliyaviy balans</p></div>
+    <div class="agenda-item"><div class="agenda-num">2</div><p><strong>Qarzga botish</strong> — Ta'rif va fishbone diagrammasi</p></div>
+    <div class="agenda-item"><div class="agenda-num">3</div><p><strong>Sabablari (ichki)</strong> — Shaxsiy va iqtisodiy omillar</p></div>
+    <div class="agenda-item"><div class="agenda-num">4</div><p><strong>Sabablari (tashqi)</strong> — Ijtimoiy va kutilmagan omillar</p></div>
+    <div class="agenda-item"><div class="agenda-num">5</div><p><strong>Islomiy moliyaviy vositalar</strong> — Sukuk, Takaful, Istisna, Salam</p></div>
+    <div class="agenda-item"><div class="agenda-num">6</div><p><strong>Islomiy shartnomalar</strong> — Murabaha, Ijara, Musharaka, Mudaraba</p></div>
+    <div class="agenda-item"><div class="agenda-num">7</div><p><strong>Qarzdan chiqish yo'llari</strong> — Daromad, suğurta, psixologiya</p></div>
+    <div class="agenda-item"><div class="agenda-num">8</div><p><strong>Davlat yordami</strong> — Subsidiya, soliq imtiyozlari</p></div>
+    <div class="agenda-item" style="border:none"><div class="agenda-num">9</div><p><strong>Xulosa va tavsiyalar</strong></p></div>
+  </div>
+</div>
+
+<!-- SLIDE 3: Moliyaviy Savodxonlik -->
+<div class="slide" id="s3">
+  <div class="slide-num">3 / 12</div>
+  <span class="tag">Asos</span>
+  <h2>Moliyaviy savodxonlik va budjet turish</h2>
+  <div class="divider"></div>
+  <p style="margin-bottom:18px">Moliyaviy savodxonlik — bu shaxsning pul boshqaruvi, investitsiya va qarz masalalarida to'g'ri qarorlar qabul qila olish qobiliyatidir.</p>
+  <div class="grid g2">
+    <div class="card card-teal">
+      <h3>📊 Budjet turish</h3>
+      <p>Oylik daromad va xarajatlarni rejalashtirish. <strong>50/30/20 qoidasi:</strong> 50% zaruriyat, 30% istaklar, 20% tejash.</p>
+    </div>
+    <div class="card card-amber">
+      <h3>💡 Moliyaviy maqsadlar</h3>
+      <p>Qisqa muddatli (1 yil), o'rta muddatli (3-5 yil) va uzoq muddatli (10+ yil) moliyaviy maqsadlar belgilash.</p>
+    </div>
+    <div class="card card-purple">
+      <h3>📉 Keraksiz xarajatlar</h3>
+      <p>Keraksiz buyumlar xarid qilishni oldini olish. Impulsiv xaridlar qarzga botishning asosiy sabablaridan biri.</p>
+    </div>
+    <div class="card">
+      <h3>🏦 Bank foizlari haqida</h3>
+      <p>Bank va mikrokredit foizlarini e'tiborsiz qoldirish katta moliyaviy zarariga olib keladi. Islomda ribo (foiz) harom.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: QARZGA BOTISH — Fishbone -->
+<div class="slide" id="s4">
+  <div class="slide-num">4 / 12</div>
+  <span class="tag">Muammo tahlili</span>
+  <h2>Qarzga botish — Fishbone diagrammasi</h2>
+  <div class="divider"></div>
+  <p style="margin-bottom:14px;font-size:.9rem">Qarzga botish (Over-indebtedness) — shaxsning qarz majburiyatlari uning daromadidan oshib ketishi holati. Quyida Ishikawa (baliq skeleti) diagrammasi keltirilgan:</p>
+  <svg class="fishbone" viewBox="0 0 780 200" xmlns="http://www.w3.org/2000/svg">
+    <!-- Main spine -->
+    <line x1="60" y1="100" x2="680" y2="100" stroke="#1a5fa0" stroke-width="3"/>
+    <!-- Fish head -->
+    <ellipse cx="706" cy="100" rx="36" ry="22" fill="#1a6db8" opacity=".9"/>
+    <text x="706" y="96" text-anchor="middle" fill="white" font-size="8" font-weight="700">QARZGA</text>
+    <text x="706" y="107" text-anchor="middle" fill="white" font-size="8" font-weight="700">BOTISH</text>
+    <polygon points="742,100 760,88 760,112" fill="#0d4f8a"/>
+    <!-- Fish eye -->
+    <circle cx="695" cy="94" r="4" fill="white"/><circle cx="695" cy="94" r="2" fill="#111"/>
+    <!-- Tail -->
+    <polygon points="60,100 30,76 30,124" fill="#1a6db8" opacity=".7"/>
+    <!-- Top bones (causes) -->
+    <line x1="180" y1="100" x2="150" y2="55" stroke="#1a5fa0" stroke-width="2"/>
+    <text x="130" y="47" text-anchor="middle" fill="#0a3d5c" font-size="8.5" font-weight="700">Daromad</text>
+    <text x="130" y="57" text-anchor="middle" fill="#0a3d5c" font-size="8">kamligi</text>
+
+    <line x1="270" y1="100" x2="245" y2="55" stroke="#1a5fa0" stroke-width="2"/>
+    <text x="225" y="47" text-anchor="middle" fill="#0a3d5c" font-size="8.5" font-weight="700">Noto'g'ri</text>
+    <text x="225" y="57" text-anchor="middle" fill="#0a3d5c" font-size="8">xarajatlar</text>
+
+    <line x1="370" y1="100" x2="350" y2="55" stroke="#1a5fa0" stroke-width="2"/>
+    <text x="330" y="47" text-anchor="middle" fill="#0a3d5c" font-size="8.5" font-weight="700">Moliyaviy</text>
+    <text x="330" y="57" text-anchor="middle" fill="#0a3d5c" font-size="8">savodsizlik</text>
+
+    <line x1="480" y1="100" x2="460" y2="55" stroke="#1a5fa0" stroke-width="2"/>
+    <text x="440" y="47" text-anchor="middle" fill="#0a3d5c" font-size="8.5" font-weight="700">Oson pulga</text>
+    <text x="440" y="57" text-anchor="middle" fill="#0a3d5c" font-size="8">ishonish</text>
+
+    <line x1="580" y1="100" x2="565" y2="55" stroke="#1a5fa0" stroke-width="2"/>
+    <text x="548" y="47" text-anchor="middle" fill="#0a3d5c" font-size="8.5" font-weight="700">Ish haqi</text>
+    <text x="548" y="57" text-anchor="middle" fill="#0a3d5c" font-size="8">muammosi</text>
+
+    <!-- Bottom bones -->
+    <line x1="180" y1="100" x2="155" y2="148" stroke="#c04030" stroke-width="2"/>
+    <text x="138" y="158" text-anchor="middle" fill="#8a2010" font-size="8.5" font-weight="700">Ijtimoiy</text>
+    <text x="138" y="167" text-anchor="middle" fill="#8a2010" font-size="8">faktorlar</text>
+
+    <line x1="280" y1="100" x2="258" y2="148" stroke="#c04030" stroke-width="2"/>
+    <text x="240" y="158" text-anchor="middle" fill="#8a2010" font-size="8.5" font-weight="700">Kutilmagan</text>
+    <text x="240" y="167" text-anchor="middle" fill="#8a2010" font-size="8">holatlar</text>
+
+    <line x1="390" y1="100" x2="370" y2="148" stroke="#c04030" stroke-width="2"/>
+    <text x="352" y="158" text-anchor="middle" fill="#8a2010" font-size="8.5" font-weight="700">Tabiiy</text>
+    <text x="352" y="167" text-anchor="middle" fill="#8a2010" font-size="8">ofatlar</text>
+
+    <line x1="490" y1="100" x2="472" y2="148" stroke="#c04030" stroke-width="2"/>
+    <text x="454" y="158" text-anchor="middle" fill="#8a2010" font-size="8.5" font-weight="700">Foiz</text>
+    <text x="454" y="167" text-anchor="middle" fill="#8a2010" font-size="8">yuklamalari</text>
+
+    <line x1="590" y1="100" x2="575" y2="148" stroke="#c04030" stroke-width="2"/>
+    <text x="558" y="158" text-anchor="middle" fill="#8a2010" font-size="8.5" font-weight="700">Keraksiz</text>
+    <text x="558" y="167" text-anchor="middle" fill="#8a2010" font-size="8">xarajatlar</text>
+
+    <!-- Legend -->
+    <rect x="60" y="4" width="12" height="3" fill="#1a5fa0" rx="2"/>
+    <text x="76" y="9" fill="#0a3d5c" font-size="8">Ichki sabablar</text>
+    <rect x="150" y="4" width="12" height="3" fill="#c04030" rx="2"/>
+    <text x="166" y="9" fill="#8a2010" font-size="8">Tashqi sabablar</text>
+  </svg>
+  <p style="font-size:.82rem;color:#6a8a9a;margin-top:4px">* Yuqori skeletlar — ichki (shaxsiy) sabablar &nbsp;|&nbsp; Pastki skeletlar — tashqi omillar</p>
+</div>
+
+<!-- SLIDE 5: Sabablari — ichki -->
+<div class="slide" id="s5">
+  <div class="slide-num">5 / 12</div>
+  <span class="tag">Ichki sabablar</span>
+  <h2>Qarzga botishning ichki sabablari</h2>
+  <div class="divider"></div>
+  <div class="cause-list">
+    <div class="cause-item">
+      <div class="cause-icon">📉</div>
+      <div><h3>Daromadning kamligi</h3><p>Oylik daromad kun-kun o'sib boruvchi xarajatlarni qoplolmasligi. Ish haqi inflyatsiya darajasida oshmasligi.</p></div>
+    </div>
+    <div class="cause-item">
+      <div class="cause-icon">🛒</div>
+      <div><h3>Noto'g'ri xarajatlar (keraksiz buyumlar)</h3><p>Impulsiv xaridlar, luksus tovarlarga ortiqcha sarflash, imkoniyatdan oshiq yashash tarzi.</p></div>
+    </div>
+    <div class="cause-item">
+      <div class="cause-icon">📚</div>
+      <div><h3>Moliyaviy savodsizlik</h3><p>Budjet rejalashtirish, investitsiya va qarz boshqaruvidan bexabarlik. Pul ishlatish madaniyatining pastligi.</p></div>
+    </div>
+    <div class="cause-item">
+      <div class="cause-icon">⚡</div>
+      <div><h3>Oson pulga ishonish (tez boyish illyuziyasi)</h3><p>MLM, piramida sxemalar, shubhali investitsiyalarga ishonish. Aslida bu qarzni yanada ko'paytiradi.</p></div>
+    </div>
+    <div class="cause-item">
+      <div class="cause-icon">💸</div>
+      <div><h3>Oylik daromadning o'smasligi + xarajatlarni rejalashtiraslik</h3><p>Daromad manbalarini diversifikatsiya qilmaslik. Kelajakdagi xarajatlarni oldindan hisob-kitob qilmaslik.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: Sabablari — tashqi -->
+<div class="slide" id="s6">
+  <div class="slide-num">6 / 12</div>
+  <span class="tag">Tashqi sabablar</span>
+  <h2>Qarzga botishning tashqi sabablari</h2>
+  <div class="divider"></div>
+  <div class="cause-list">
+    <div class="cause-item danger">
+      <div class="cause-icon">👥</div>
+      <div><h3>Ijtimoiy faktorlar</h3><p>Atrofidagilar ta'siri, "hammadan qolmaslik" sindromu, to'y-nikoh va marosimlar uchun ortiqcha xarajat.</p></div>
+    </div>
+    <div class="cause-item danger">
+      <div class="cause-icon">⚠️</div>
+      <div><h3>Kutilmagan holatlar</h3><p>Kasallik, ishdan bo'shatilish, baxtsiz hodisalar — bu holatlarda zaxira mablag' bo'lmasa qarzga murojaat qilinadi.</p></div>
+    </div>
+    <div class="cause-item danger">
+      <div class="cause-icon">🌊</div>
+      <div><h3>Tabiiy ofatlar yoki baxtsiz hodisalar</h3><p>Zilzila, toshqin, yong'in kabi hodisalar natijasida mulk va daromad yo'qolishi.</p></div>
+    </div>
+    <div class="cause-item danger">
+      <div class="cause-icon">🏦</div>
+      <div><h3>Foiz yuklamalari (bank/mikrokredit)</h3><p>Bank va mikrokredit foizlarini e'tiborsiz qoldirish. Ribo (foiz) katta qarz tuzoniga aylanadi.</p></div>
+    </div>
+    <div class="cause-item danger">
+      <div class="cause-icon">🌐</div>
+      <div><h3>Iqtisodiy inqiroz va inflyatsiya</h3><p>Makroiqtisodiy beqarorlik, valyuta qadrsizlanishi va narxlarning keskin ko'tarilishi.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: Islomiy vositalar 1 -->
+<div class="slide" id="s7">
+  <div class="slide-num">7 / 12</div>
+  <span class="tag">Islomiy Moliya</span>
+  <h2>Islomiy moliyaviy vositalar (1-qism)</h2>
+  <div class="divider"></div>
+  <p style="margin-bottom:16px;font-size:.9rem">Islomiy moliya — foizsiz va ristasiz (spekulyatsiyasiz) moliyaviy tizim. Quyidagi vositalar ribo (foiz) o'rniga ishlatiladi:</p>
+  <div class="grid g2">
+    <div class="card card-teal">
+      <h3>🎫 Sukuk (Islomiy obligatsiya)</h3>
+      <p>An'anaviy obligatsiyaning islomiy muqobili. Investorlar haqiqiy aktivga egalik huquqini oladi. Foiz emas, foyda ulushi to'lanadi.</p>
+    </div>
+    <div class="card card-amber">
+      <h3>🛡️ Takaful (Islomiy sug'urta)</h3>
+      <p>Ishtirokchilar o'zaro yordam ko'rsatish uchun pul jamg'aradilar. Gharar (noaniqlik) va ribosiz sug'urta tizimi.</p>
+    </div>
+    <div class="card card-purple">
+      <h3>📦 Istisna (Buyurtma shartnomasi)</h3>
+      <p>Oldindan belgilangan narx va tavsifda mahsulot ishlab chiqarish yoki qurish uchun shartnoma. Qurilish sektori uchun keng qo'llaniladi.</p>
+    </div>
+    <div class="card card-green">
+      <h3>🌾 Salam (Oldindan to'lov)</h3>
+      <p>Kelajakda etkazib beriladigan tovar uchun hozir to'lov qilinadi. Asosan qishloq xo'jaligi mahsulotlari uchun ishlatiladi.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Islomiy vositalar 2 -->
+<div class="slide" id="s8">
+  <div class="slide-num">8 / 12</div>
+  <span class="tag">Islomiy Shartnomalar</span>
+  <h2>Islomiy moliyaviy shartnomalar (2-qism)</h2>
+  <div class="divider"></div>
+  <p style="margin-bottom:16px;font-size:.9rem">Ushbu shartnomalar qarzga botmasdan moliyaviy muammolarni hal qilishning islomiy yo'llarini taqdim etadi:</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>🏷️ Murabaha (Qayta sotish)</h3>
+      <p>Bank tovar sotib olib, ustama narxda mijozga sotadi. Foiz emas — savdo foydasi. Uy va avtomobil uchun keng qo'llaniladi.</p>
+    </div>
+    <div class="card card-coral">
+      <h3>🏠 Ijara (Ijaraga berish)</h3>
+      <p>Mol-mulk ijaraga beriladi. An'anaviy lizing'ning islomiy muqobili. Uy, uskunalar va transport uchun mos.</p>
+    </div>
+    <div class="card card-amber">
+      <h3>🤝 Musharaka (Sheriklik)</h3>
+      <p>Bank va mijoz birgalikda loyihaga sarmoya kiritadi. Foyda va zarar kelishilgan nisbatda taqsimlanadi.</p>
+    </div>
+    <div class="card card-teal">
+      <h3>💼 Mudaraba (Ishonchli boshqaruv)</h3>
+      <p>Bir tomon kapital beradi, ikkinchisi boshqaradi. Foyda taqsimlanadi, zarar kapital egasiga yuklanadi.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: Qarzdan chiqish yo'llari -->
+<div class="slide" id="s9">
+  <div class="slide-num">9 / 12</div>
+  <span class="tag">Yechimlar</span>
+  <h2>Qarzdan chiqish yo'llari</h2>
+  <div class="divider"></div>
+  <div class="grid g3">
+    <div class="card card-teal">
+      <h3>📈 Daromadlarni oshirish</h3>
+      <p>Qo'shimcha daromad manbalari. Malaka oshirish. Tadbirkorlik. Freelance ish. Passiv daromad yaratish.</p>
+    </div>
+    <div class="card card-amber">
+      <h3>🎯 Qarzlarni ustuvorlashtirish</h3>
+      <p>Avalanche usuli: eng yuqori foizli qarzni birinchi to'lash. Snowball usuli: kichik qarzdan boshlash.</p>
+    </div>
+    <div class="card card-purple">
+      <h3>🧠 Psixologik kuch</h3>
+      <p>Moliyaviy stressni boshqarish. Sabr va qanoat madaniyati. Islomiy ruhiy qo'llab-quvvatlash.</p>
+    </div>
+    <div class="card">
+      <h3>🛡️ Suğurta bilan ishlash</h3>
+      <p>Takaful orqali kutilmagan hodisalardan himoya. Sog'liqni saqlash, mulk va hayot sug'urtasi.</p>
+    </div>
+    <div class="card card-coral">
+      <h3>🔄 Qarz restrukturizatsiyasi</h3>
+      <p>Islomiy bank bilan yangi shartnoma tuzish. To'lov muddatini uzaytirish. Qarz yuki pasaytiriladi.</p>
+    </div>
+    <div class="card card-green">
+      <h3>📊 Budjet nazorati</h3>
+      <p>Oylik xarajat jadvalini tutish. Keraksiz xarajatlarni kesish. Tejamkorlik odatini shakllantirish.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: Davlat yordami -->
+<div class="slide" id="s10">
+  <div class="slide-num">10 / 12</div>
+  <span class="tag">Ijtimoiy Yordam</span>
+  <h2>Davlat va ijtimoiy yordam turlari</h2>
+  <div class="divider"></div>
+  <p style="margin-bottom:18px;font-size:.9rem">Qarzga botgan fuqarolar uchun davlat va ijtimoiy institutlar quyidagi yordam turlarini taqdim etadi:</p>
+  <div class="grid g2">
+    <div class="card card-teal">
+      <h3>💼 Soliq imtiyozlari</h3>
+      <p>Muhtoj oilalar, nogironlar va kam ta'minlangan fuqarolar uchun soliq yukini kamaytiruvchi imtiyozlar. Daromad solig'idan ozod etish.</p>
+    </div>
+    <div class="card card-amber">
+      <h3>🏛️ Subsidiya dasturlari</h3>
+      <p>Davlat tomonidan kommunal xizmatlar, oziq-ovqat va uy-joy uchun beriladigan bevosita moliyaviy yordamlar.</p>
+    </div>
+    <div class="card card-purple">
+      <h3>✏️ Qarzni o'chirish (Debt write-off)</h3>
+      <p>Bankrotlik holatlari yoki maxsus dasturlar asosida qarz majburiyatlarini qisman yoki to'liq bekor qilish.</p>
+    </div>
+    <div class="card card-coral">
+      <h3>👨‍👩‍👧 Ijtimoiy imtiyozlar</h3>
+      <p>Ko'p bolali oilalar, pensionerlar va ishsizlar uchun ijtimoiy nafaqalar va bir martalik to'lovlar.</p>
+    </div>
+    <div class="card card-green" style="grid-column:span 2">
+      <h3>🕌 Islomiy ijtimoiy moliya: Zakat va Qard al-Hasan</h3>
+      <p>Zakat — mol-mulkdan ajratiladigan majburiy sadaqa (2.5%). Muhtojlarga to'g'ridan-to'g'ri yordam. Qard al-Hasan — foizsiz, xayriya qarz: islomiy institutlar tomonidan kam ta'minlangan fuqarolarga foizsiz qarz berish.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: Suğurta va Psixologik kuch -->
+<div class="slide" id="s11">
+  <div class="slide-num">11 / 12</div>
+  <span class="tag">Himoya va Barqarorlik</span>
+  <h2>Suğurta bilan ishlash va psixologik mustahkamlik</h2>
+  <div class="divider"></div>
+  <div class="grid g2" style="margin-bottom:18px">
+    <div>
+      <h3 style="color:#0a8a6a;margin-bottom:10px">🛡️ Takaful (Islomiy suğurta)</h3>
+      <div class="card card-teal" style="margin-bottom:10px">
+        <h3>Hayot takafulı</h3>
+        <p>Oilani moliyaviy yo'qotishdan himoya qiladi. Vafot yoki nogironlik holatida to'lov kafolatlangan.</p>
+      </div>
+      <div class="card card-teal">
+        <h3>Mol-mulk takafulı</h3>
+        <p>Uy, biznes va qimmatbaho mol-mulkni kutilmagan hodisalardan sug'urtalash.</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="color:#7b3db8;margin-bottom:10px">🧘 Psixologik mustahkamlik</h3>
+      <div class="card card-purple" style="margin-bottom:10px">
+        <h3>Sabr va qanoat</h3>
+        <p>Islom ta'limotida sabr moliyaviy qiyinchiliklarni yengishda asosiy kuch manbai. Qanoat — boylikning asosi.</p>
+      </div>
+      <div class="card card-purple">
+        <h3>Yordam so'rash</h3>
+        <p>Moliyaviy maslahatchi, islomiy moliyaviy mutaxassis yoki ishonchli do'stdan maslahat olish zarurati.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="background:#f0f8ff;border-color:#7ab8e8;text-align:center;padding:16px">
+    <p style="font-style:italic;color:#0a4a7a;font-size:.95rem">"Kim Allohga tavakkal qilsa, Allah unga yetarlidir."<br><strong style="font-size:.85rem;color:#5a8aa5">— Quron, at-Taloq: 3</strong></p>
+  </div>
+</div>
+
+<!-- SLIDE 12: Xulosa -->
+<div class="slide" id="s12">
+  <div class="slide-num">12 / 12</div>
+  <span class="tag">Xulosa</span>
+  <h2>Xulosa va asosiy tavsiyalar</h2>
+  <div class="divider"></div>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card card-teal">
+      <h3>✅ Moliyaviy savodxonlik</h3>
+      <p>Budjet tuzing, daromad va xarajatlarni nazorat qiling. Keraksiz xarajatlarni kesing.</p>
+    </div>
+    <div class="card card-amber">
+      <h3>✅ Islomiy yo'lni tanlang</h3>
+      <p>Ribo (foiz) o'rniga Murabaha, Ijara, Musharaka va Mudarabadan foydalaning.</p>
+    </div>
+    <div class="card card-purple">
+      <h3>✅ O'zingizni himoya qiling</h3>
+      <p>Takaful orqali sug'urtalaning. Favqulodda fond yarating (3-6 oylik xarajat).</p>
+    </div>
+  </div>
+  <div style="background:#0a3d5c;color:white;border-radius:14px;padding:20px 24px">
+    <p style="font-weight:700;font-size:1.05rem;margin-bottom:10px;color:#a8d8f5">📌 Moliyaviy Akvarium — asosiy xulosa:</p>
+    <p style="font-size:.9rem;line-height:1.7;color:#cce8fa">Akvarium hayoti va moliyaviy hayot o'xshash: toza suv (halol pul) baliqlar (mablag'lar) uchun hayotiydir. Iflos suv (ribo, qarz) akvariumi vayron qiladi. <strong>Islomiy moliya</strong> — bu akvariumi toza saqlashning yo'lidir. Qarzga botmaslik uchun: <em>rejalashtir → tejang → islomiy vositalardan foydalan → davlat yordamini qabul qil → o'z-o'zini rivojlantir.</em></p>
+  </div>
+  <p style="text-align:center;margin-top:16px;font-size:.85rem;color:#6a8a9a">Taqdimot tugadi. Savollar uchun guruh a'zolariga murojaat qiling.</p>
+</div>
+
+</div><!-- /slides -->
+
+<!-- ─── Navigation ─── -->
+<div id="nav">
+  <button id="prevBtn" onclick="changeSlide(-1)">← Oldingi</button>
+  <span id="slide-counter">1 / 12</span>
+  <button id="nextBtn" onclick="changeSlide(1)">Keyingi →</button>
+</div>
+
+<!-- ─── QR Code ─── -->
+<div id="qr-wrap">
+  <div id="qrcode"></div>
+  <p>Prezi taqdimoti</p>
+</div>
+
+<script>
+/* ─── Bubbles ─── */
+const container = document.getElementById('bubbles');
+for(let i=0;i<25;i++){
+  const b=document.createElement('div');
+  b.className='b';
+  const sz=Math.random()*18+8;
+  b.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:-${Math.random()*14}s`;
+  container.appendChild(b);
+}
+
+/* ─── Slides ─── */
+let cur=1;const total=12;
+function changeSlide(dir){
+  document.getElementById('s'+cur).classList.remove('active');
+  cur=Math.max(1,Math.min(total,cur+dir));
+  document.getElementById('s'+cur).classList.add('active');
+  document.getElementById('slide-counter').textContent=cur+' / '+total;
+  document.getElementById('prevBtn').disabled=cur===1;
+  document.getElementById('nextBtn').disabled=cur===total;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') changeSlide(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') changeSlide(-1);
+});
+document.getElementById('prevBtn').disabled=true;
+
+/* ─── QR Code ─── */
+/* UPDATE this URL with your actual Prezi presentation link */
+const PREZI_URL = 'https://prezi.com';
+new QRCode(document.getElementById('qrcode'),{
+  text: PREZI_URL,
+  width:88, height:88,
+  colorDark:'#0a3d5c', colorLight:'#ffffff',
+  correctLevel: QRCode.CorrectLevel.M
+});
+</script>
+</body>
+</html>
